@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+
+{% block title %}Create Live Session - LearnHub{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm" style="border-radius: 12px;">
+                <div class="card-header bg-white border-bottom py-4">
+                    <h4 class="mb-0 fw-bold">Create Live Session</h4>
+                    <p class="text-muted mb-0">{{ course.title }}</p>
+                </div>
+                <div class="card-body p-4">
+                    <form method="POST">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Session Title</label>
+                            {{ form.title }}
+                            {% if form.title.errors %}
+                                <div class="text-danger small">{{ form.title.errors }}</div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Description</label>
+                            {{ form.description }}
+                            {% if form.description.errors %}
+                                <div class="text-danger small">{{ form.description.errors }}</div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="mb-3 form-check">
+                            <input type="checkbox" class="form-check-input" id="recurring-toggle" name="is_recurring" value="true">
+                            <label class="form-check-label" for="recurring-toggle">
+                                Make this a recurring live session (daily/weekly)
+                            </label>
+                        </div>
+                        
+                        <div class="row recurring-section">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Frequency</label>
+                                {{ form.frequency }}
+                                {% if form.frequency.errors %}
+                                    <div class="text-danger small">{{ form.frequency.errors }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Daily Time</label>
+                                {{ form.daily_time }}
+                                {% if form.daily_time.errors %}
+                                    <div class="text-danger small">{{ form.daily_time.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Timezone</label>
+                                {{ form.timezone }}
+                                {% if form.timezone.errors %}
+                                    <div class="text-danger small">{{ form.timezone.errors }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Duration (minutes)</label>
+                                {{ form.duration_minutes }}
+                                {% if form.duration_minutes.errors %}
+                                    <div class="text-danger small">{{ form.duration_minutes.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Meeting Link</label>
+                            {{ form.meeting_link }}
+                            <small class="text-muted d-block">Zoom, Google Meet, or any video conferencing link</small>
+                            {% if form.meeting_link.errors %}
+                                <div class="text-danger small">{{ form.meeting_link.errors }}</div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Status</label>
+                                {{ form.status }}
+                                {% if form.status.errors %}
+                                    <div class="text-danger small">{{ form.status.errors }}</div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Max Participants</label>
+                                {{ form.max_participants }}
+                                {% if form.max_participants.errors %}
+                                    <div class="text-danger small">{{ form.max_participants.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="d-flex gap-2 mt-4">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-calendar-plus me-2"></i>Create Session
+                            </button>
+                            <a href="{% url 'courses:course_detail' course.slug %}" class="btn btn-outline-secondary">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

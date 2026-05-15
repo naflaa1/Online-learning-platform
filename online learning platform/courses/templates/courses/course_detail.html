@@ -1,0 +1,214 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ course.title }} - LearnHub{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <!-- Course Header -->
+    <div class="row mb-5 align-items-center">
+        <div class="col-lg-8">
+            <nav aria-label="breadcrumb" class="mb-3">
+                <ol class="breadcrumb small">
+                    <li class="breadcrumb-item"><a href="{% url 'courses:course_list' %}" class="text-decoration-none">Courses</a></li>
+                    <li class="breadcrumb-item active">{{ course.category.name }}</li>
+                </ol>
+            </nav>
+            <h1 class="display-4 fw-bold text-dark mb-3">{{ course.title }}</h1>
+            <p class="fs-5 text-muted mb-4">{{ course.description|truncatechars:200 }}</p>
+            
+            <div class="d-flex flex-wrap gap-3 align-items-center">
+                <div class="d-flex align-items-center me-3">
+                    <img src="https://ui-avatars.com/api/?name={{ course.instructor.username }}&background=6366f1&color=fff" class="rounded-circle me-2" style="width: 32px; height: 32px;">
+                    <span class="fw-bold">{{ course.instructor.username }}</span>
+                </div>
+                <div class="vr d-none d-sm-block"></div>
+                <span class="text-muted small"><i class="bi bi-clock me-1"></i> {{ course.duration_hours }} Hours Content</span>
+                <span class="text-muted small"><i class="bi bi-bar-chart me-1"></i> {{ course.get_level_display }}</span>
+                <span class="text-muted small"><i class="bi bi-calendar3 me-1"></i> Updated {{ course.updated_at|date:"M Y" }}</span>
+            </div>
+        </div>
+        <div class="col-lg-4 mt-4 mt-lg-0">
+            <div class="card border-0 shadow-lg overflow-hidden rounded-4">
+                <img src="{{ course.thumbnail }}" class="card-img-top" alt="{{ course.title }}" style="height: 200px; object-fit: cover;">
+                <div class="card-body p-4">
+                    {% if is_enrolled %}
+                        <div class="mb-4">
+                            <div class="d-flex justify-content-between small fw-bold mb-1">
+                                <span>Course Progress</span>
+                                <span>{{ progress }}%</span>
+                            </div>
+                            <div class="progress" style="height: 8px;">
+                                <div class="progress-bar bg-success" style="width: {{ progress }}%"></div>
+                            </div>
+                        </div>
+                        <a href="{% url 'courses:my_learning' %}" class="btn btn-success btn-lg w-100 rounded-pill fw-bold py-3 shadow-sm">
+                            <i class="bi bi-play-fill me-2"></i> Continue Learning
+                        </a>
+                    {% else %}
+                        <div class="text-center mb-4">
+                            <h2 class="fw-bold text-dark">₹{{ course.price }}</h2>
+                            <p class="text-muted small">One-time purchase, lifetime access</p>
+                        </div>
+                        {% if user.is_authenticated %}
+                            {% if user.profile.is_student %}
+                                <form action="{% url 'payments:create_checkout_session' course.id %}" method="POST">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-primary btn-lg w-100 rounded-pill fw-bold py-3 shadow-sm mb-3">Buy This Course</button>
+                                </form>
+                                <a href="{% url 'courses:enroll_course' course.slug %}" class="btn btn-outline-secondary w-100 rounded-pill">Try Free Preview</a>
+                            {% else %}
+                                <div class="alert alert-soft-info small text-center">Instructors view mode</div>
+                            {% endif %}
+                        {% else %}
+                            <a href="{% url 'accounts:login' %}" class="btn btn-primary btn-lg w-100 rounded-pill fw-bold py-3 shadow-sm">Enroll Now</a>
+                        {% endif %}
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Main Content -->
+        <div class="col-lg-8">
+            <!-- Tabs -->
+            <ul class="nav nav-pills mb-4 gap-2" id="courseTab" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active px-4 py-2 rounded-pill fw-bold" data-bs-toggle="pill" data-bs-target="#about">About</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link px-4 py-2 rounded-pill fw-bold" data-bs-toggle="pill" data-bs-target="#curriculum">Curriculum</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link px-4 py-2 rounded-pill fw-bold" data-bs-toggle="pill" data-bs-target="#instructor">Instructor</button>
+                </li>
+            </ul>
+
+            <div class="tab-content" id="courseTabContent">
+                <!-- About Tab -->
+                <div class="tab-pane fade show active" id="about">
+                    <div class="card border-0 bg-white shadow-sm p-4 rounded-4 mb-4">
+                        <h4 class="fw-bold mb-4">Course Overview</h4>
+                        <div class="text-muted fs-6" style="line-height: 1.8;">
+                            {{ course.description|linebreaks }}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Curriculum Tab -->
+                <div class="tab-pane fade" id="curriculum">
+                    <div class="accordion curriculum-accordion mb-4" id="moduleAccordion">
+                        {% regroup course.lessons.all by module as module_list %}
+                        {% for group in module_list %}
+                        <div class="accordion-item border-0 mb-3 shadow-sm overflow-hidden rounded-4">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button {% if not forloop.first %}collapsed{% endif %} bg-white py-4 px-4" type="button" data-bs-toggle="collapse" data-bs-target="#module{{ forloop.counter }}">
+                                    <div class="w-100 me-3">
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <span class="fw-bold text-dark fs-5">{{ group.grouper.title|default:"Foundation & Introduction" }}</span>
+                                            <span class="badge bg-light text-muted small fw-normal">{{ group.list|length }} Lessons</span>
+                                        </div>
+                                    </div>
+                                </button>
+                            </h2>
+                            <div id="module{{ forloop.counter }}" class="accordion-collapse collapse {% if forloop.first %}show{% endif %}" data-bs-parent="#moduleAccordion">
+                                <div class="accordion-body p-0">
+                                    <ul class="list-group list-group-flush">
+                                        {% for lesson in group.list %}
+                                        <li class="list-group-item px-4 py-3 border-0 d-flex justify-content-between align-items-center hover-bg-light">
+                                            <div class="d-flex align-items-center">
+                                                <i class="bi bi-play-circle text-primary me-3 fs-5"></i>
+                                                <div>
+                                                    <span class="d-block fw-medium">{{ lesson.title }}</span>
+                                                    <small class="text-muted">{{ lesson.duration_minutes }} min</small>
+                                                </div>
+                                            </div>
+                                            {% if is_enrolled %}
+                                                <a href="{% url 'courses:lesson_detail' course.slug lesson.order %}" class="btn btn-sm btn-indigo rounded-pill px-3">Start</a>
+                                            {% else %}
+                                                <i class="bi bi-lock text-muted"></i>
+                                            {% endif %}
+                                        </li>
+                                        {% endfor %}
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        {% empty %}
+                        <div class="text-center py-5">
+                            <p class="text-muted">No modules defined yet.</p>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Instructor Tab -->
+                <div class="tab-pane fade" id="instructor">
+                    <div class="card border-0 shadow-sm p-4 rounded-4">
+                        <div class="d-flex align-items-center mb-4">
+                            <img src="https://ui-avatars.com/api/?name={{ course.instructor.username }}&size=100&background=6366f1&color=fff" class="rounded-circle me-4 shadow-sm">
+                            <div>
+                                <h4 class="fw-bold mb-1">{{ course.instructor.get_full_name|default:course.instructor.username }}</h4>
+                                <p class="text-indigo fw-bold small mb-0">Senior Course Instructor</p>
+                            </div>
+                        </div>
+                        <p class="text-muted">Expert educator with over 10 years of industry experience specializing in {{ course.category.name }}. Focused on practical learning and student success.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Sidebar Info -->
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm p-4 rounded-4 sticky-top" style="top: 100px;">
+                <h5 class="fw-bold mb-4">What's included</h5>
+                <ul class="list-unstyled space-y-3">
+                    <li class="d-flex align-items-center text-muted mb-3">
+                        <i class="bi bi-display me-3 text-indigo"></i> 
+                        <span>Full HD Video Content</span>
+                    </li>
+                    <li class="d-flex align-items-center text-muted mb-3">
+                        <i class="bi bi-file-earmark-arrow-down me-3 text-indigo"></i>
+                        <span>Downloadable Resources</span>
+                    </li>
+                    <li class="d-flex align-items-center text-muted mb-3">
+                        <i class="bi bi-phone me-3 text-indigo"></i>
+                        <span>Mobile and Desktop Access</span>
+                    </li>
+                    <li class="d-flex align-items-center text-muted mb-3">
+                        <i class="bi bi-trophy me-3 text-indigo"></i>
+                        <span>Certificate of Completion</span>
+                    </li>
+                </ul>
+                <hr class="my-4">
+                <div class="bg-indigo-soft p-3 rounded-4">
+                    <h6 class="fw-bold text-indigo mb-1">Expert Support</h6>
+                    <p class="small text-muted mb-0">Get answers to your questions directly from the instructor.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .btn-indigo { background-color: #6366f1; color: white; }
+    .btn-indigo:hover { background-color: #4f46e5; color: white; }
+    .text-indigo { color: #6366f1; }
+    .bg-indigo-soft { background-color: #e0e7ff; }
+    .hover-bg-light:hover { background-color: #f8fafc; }
+    .accordion-button:not(.collapsed) {
+        color: #6366f1;
+        background-color: #f8fafc;
+        box-shadow: none;
+    }
+    .curriculum-accordion .accordion-button::after {
+        background-size: 1rem;
+    }
+    .nav-pills .nav-link.active {
+        background-color: #6366f1;
+    }
+    .nav-pills .nav-link {
+        color: #64748b;
+    }
+</style>
+{% endblock %}

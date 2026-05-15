@@ -1,0 +1,118 @@
+{% extends 'base.html' %}
+
+{% block title %}Result: {{ quiz.title }}{% endblock %}
+
+{% block content %}
+<div class="result-experience-page py-5" style="background: #f8fafc; min-height: 100vh;">
+    <div class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-6">
+                <div class="card border-0 shadow-lg rounded-4 overflow-hidden text-center">
+                    <!-- Status Header -->
+                    <div class="p-5 {% if attempt.passed %}bg-emerald-soft{% else %}bg-red-soft{% endif %}">
+                        <div class="status-icon-wrapper mb-4 animate-pop">
+                            {% if attempt.passed %}
+                                <div class="bg-emerald text-white rounded-circle mx-auto d-flex align-items-center justify-content-center shadow-lg" style="width: 100px; height: 100px;">
+                                    <i class="bi bi-check-lg" style="font-size: 3.5rem;"></i>
+                                </div>
+                            {% else %}
+                                <div class="bg-red text-white rounded-circle mx-auto d-flex align-items-center justify-content-center shadow-lg" style="width: 100px; height: 100px;">
+                                    <i class="bi bi-x-lg" style="font-size: 3rem;"></i>
+                                </div>
+                            {% endif %}
+                        </div>
+                        <h2 class="fw-bold text-dark mb-1">
+                            {% if attempt.passed %}Assessment Passed!{% else %}Assessment Failed{% endif %}
+                        </h2>
+                        <p class="text-muted fw-medium mb-0">
+                            {% if attempt.passed %}Excellent work! You've mastered this lesson.{% else %}Keep going! Review the material and try again.{% endif %}
+                        </p>
+                    </div>
+
+                    <!-- Score Body -->
+                    <div class="card-body p-5">
+                        <div class="score-card bg-light rounded-4 p-4 mb-4">
+                            <h4 class="text-muted small text-uppercase fw-bold mb-3">Your Final Score</h4>
+                            <div class="d-flex align-items-center justify-content-center gap-4">
+                                <h1 class="display-3 fw-bold mb-0 {% if attempt.passed %}text-emerald{% else %}text-red{% endif %}">
+                                    {{ attempt.score }}%
+                                </h1>
+                                <div class="vr"></div>
+                                <div class="text-start">
+                                    <div class="small text-muted fw-bold">REQUIRED</div>
+                                    <div class="fw-bold text-dark">{{ quiz.passing_score }}%</div>
+                                </div>
+                            </div>
+                            <div class="progress mt-4" style="height: 8px; border-radius: 4px;">
+                                <div class="progress-bar {% if attempt.passed %}bg-emerald{% else %}bg-red{% endif %} progress-bar-animated progress-bar-striped" 
+                                     role="progressbar" 
+                                     style="width: {{ attempt.score }}%"></div>
+                            </div>
+                        </div>
+
+                        <div class="actions-stack d-grid gap-3">
+                            {% if not attempt.passed %}
+                                <a href="{% url 'courses:take_quiz' quiz.id %}" class="btn btn-indigo btn-lg rounded-pill py-3 fw-bold shadow-sm">
+                                    <i class="bi bi-arrow-clockwise me-2"></i> Try Assessment Again
+                                </a>
+                            {% endif %}
+                            
+                            <a href="{% url 'courses:course_detail' quiz.course.slug %}" class="btn btn-outline-dark btn-lg rounded-pill py-3 fw-bold">
+                                <i class="bi bi-grid-fill me-2"></i> Back to Course Overview
+                            </a>
+                            
+                            {% if attempt.passed %}
+                                <a href="{% url 'courses:my_learning' %}" class="btn btn-light btn-lg rounded-pill py-3 fw-bold border">
+                                    <i class="bi bi-person-circle me-2"></i> Go to Dashboard
+                                </a>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Footer Info -->
+                    <div class="card-footer bg-white border-0 pb-4">
+                        <div class="d-flex align-items-center justify-content-center text-muted small">
+                            <i class="bi bi-shield-lock me-2"></i>
+                            <span>This attempt was recorded on {{ attempt.submitted_at|date:"M d, Y at g:i A" }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    :root {
+        --indigo: #6366f1;
+        --emerald: #10b981;
+        --emerald-soft: #f0fdf4;
+        --red: #ef4444;
+        --red-soft: #fef2f2;
+    }
+    .text-emerald { color: var(--emerald); }
+    .bg-emerald { background-color: var(--emerald); }
+    .bg-emerald-soft { background-color: var(--emerald-soft); }
+    .text-red { color: var(--red); }
+    .bg-red { background-color: var(--red); }
+    .bg-red-soft { background-color: var(--red-soft); }
+    .btn-indigo { background-color: var(--indigo); color: white; border: none; }
+    .btn-indigo:hover { background-color: #4f46e5; color: white; }
+
+    .animate-pop {
+        animation: pop 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    @keyframes pop {
+        0% { transform: scale(0); }
+        80% { transform: scale(1.1); }
+        100% { transform: scale(1); }
+    }
+    .result-experience-page .card {
+        animation: slideUp 0.5s ease-out;
+    }
+    @keyframes slideUp {
+        from { opacity: 0; transform: translateY(30px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+</style>
+{% endblock %}

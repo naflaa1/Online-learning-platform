@@ -1,0 +1,603 @@
+
+{% extends 'base.html' %}
+
+{% block title %}
+{{ session.title }} - Live Session - LearnHub
+{% endblock %}
+
+{% block content %}
+
+<div class="container py-5">
+
+    <div class="row">
+
+        <!-- MAIN CONTENT -->
+        <div class="col-lg-8">
+
+            <!-- SESSION HEADER -->
+            <div class="card border-0 shadow-sm mb-4"
+                 style="border-radius:12px;">
+
+                <div class="card-body p-4">
+
+                    <!-- STATUS -->
+                    <div class="d-flex align-items-center mb-3">
+
+                        <span class="badge bg-{% if session.status == 'live' %}danger{% elif session.status == 'scheduled' %}primary{% elif session.status == 'completed' %}success{% else %}secondary{% endif %} me-2 fs-6">
+
+                            {{ session.get_status_display }}
+
+                        </span>
+
+                        <span class="badge bg-light text-dark">
+                            {{ session.duration_minutes }} min
+                        </span>
+
+                    </div>
+
+                    <!-- TITLE -->
+                    <h1 class="display-5 fw-bold text-dark mb-3">
+                        {{ session.title }}
+                    </h1>
+
+                    <!-- DESCRIPTION -->
+                    <p class="lead text-muted">
+                        {{ session.description }}
+                    </p>
+
+                    <!-- DATE + PARTICIPANTS -->
+                    <div class="d-flex flex-wrap gap-3 mt-4">
+
+                        <!-- DATE -->
+                        <div class="d-flex align-items-center">
+
+                            <i class="bi bi-calendar-event text-primary fs-4 me-2"></i>
+
+                            <div>
+
+                                <div class="fw-bold" id="session-date">
+                                    Loading...
+                                </div>
+
+                                <small class="text-muted" id="session-time">
+                                    Loading...
+                                </small>
+
+                            </div>
+
+                        </div>
+
+                        <!-- USERS -->
+                        <div class="d-flex align-items-center">
+
+                            <i class="bi bi-people text-success fs-4 me-2"></i>
+
+                            <span class="badge bg-success fs-6">
+
+                                {{ session.registrations.count }}
+                                /
+                                {{ session.max_participants }}
+                                registered
+
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- JOIN SECTION -->
+            <div id="join-section"
+                 class="mb-4 position-relative">
+
+                <!-- LIVE JOIN BUTTON -->
+                <div id="join-button-container"
+                     class="join-hero position-sticky"
+                     style="top:20px; z-index:10; display:none;">
+
+                    <div class="card border-0 shadow-lg"
+                         style="border-radius:20px;
+                         background:linear-gradient(135deg,#ff6b6b,#ee5a24);">
+
+                        <div class="card-body p-4 text-center text-white">
+
+                            <h3 class="fw-bold mb-2">
+                                🚀 Live Class Started!
+                            </h3>
+
+                            <div id="join-btn" class="d-grid">
+
+                                <a id="join-link"
+                                   href="{{ session.meeting_link }}"
+                                   target="_blank"
+                                   class="btn btn-lg btn-white shadow-lg pulse-active"
+                                   style="display:none;">
+
+                                    <i class="bi bi-camera-video-fill me-3"></i>
+
+                                    <span class="fw-bold fs-5">
+                                        Join Live Class Now
+                                    </span>
+
+                                </a>
+
+                            </div>
+
+                            <small class="opacity-75 mt-2">
+
+                                Session:
+                                {{ session.duration_minutes }} min
+
+                            </small>
+
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- COUNTDOWN -->
+                <div id="countdown-section"
+                     class="card border-0 shadow-sm mb-4"
+                     style="border-radius:12px;
+                     {% if not session.meeting_link %}
+                     display:none;
+                     {% endif %}">
+
+                    <div class="card-body p-4 text-center">
+
+                        <h4 class="fw-bold mb-3">
+
+                            <i class="bi bi-clock-history me-2 text-primary"></i>
+
+                            Session Starts In
+
+                        </h4>
+
+                        <!-- TIMER -->
+                        <div class="row g-2 text-center">
+
+                            <div class="col">
+                                <div id="days" class="count-num">00</div>
+                                <div class="small text-muted">Days</div>
+                            </div>
+
+                            <div class="col">
+                                <div id="hours" class="count-num">00</div>
+                                <div class="small text-muted">Hours</div>
+                            </div>
+
+                            <div class="col">
+                                <div id="minutes" class="count-num">00</div>
+                                <div class="small text-muted">Minutes</div>
+                            </div>
+
+                            <div class="col">
+                                <div id="seconds" class="count-num">00</div>
+                                <div class="small text-muted">Seconds</div>
+                            </div>
+
+                        </div>
+
+                        <!-- REGISTER BUTTON -->
+                        {% if not is_registered and is_enrolled %}
+
+                        <div class="mt-4">
+
+                            <a href="{% url 'courses:register_live_session' course.slug session.id %}"
+                               class="btn btn-success btn-lg">
+
+                                <i class="bi bi-check-circle me-2"></i>
+
+                                Register to Join
+
+                            </a>
+
+                        </div>
+
+                        {% elif is_registered %}
+
+                        <div class="mt-3 text-success">
+
+                            <i class="bi bi-check-circle-fill"></i>
+
+                            Registered - Ready to join when live!
+
+                        </div>
+
+                        {% endif %}
+
+                    </div>
+                </div>
+
+                <!-- NO LINK -->
+                {% if not session.meeting_link %}
+
+                <div class="alert alert-warning">
+
+                    <i class="bi bi-exclamation-triangle me-2"></i>
+
+                    No meeting link set.
+
+                </div>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+        <!-- SIDEBAR -->
+        <div class="col-lg-4">
+
+            <div class="card border-0 shadow-sm"
+                 style="border-radius:12px;">
+
+                <div class="card-body">
+
+                    <h5 class="fw-bold mb-3">
+                        Session Details
+                    </h5>
+
+                    <ul class="list-unstyled">
+
+                        <li class="mb-2">
+
+                            <i class="bi bi-people me-2 text-muted"></i>
+
+                            {{ session.registrations.count }}
+                            /
+                            {{ session.max_participants }}
+                            registered
+
+                        </li>
+
+                        <li class="mb-2">
+
+                            <i class="bi bi-clock me-2 text-muted"></i>
+
+                            Duration:
+                            {{ session.duration_minutes }} min
+
+                        </li>
+
+                        <li class="mb-2">
+
+                            <i class="bi bi-calendar me-2 text-muted"></i>
+
+                            <span id="sidebar-date">
+                                Loading...
+                            </span>
+
+                        </li>
+
+                        <li>
+
+                            <i class="bi bi-clock-history me-2 text-muted"></i>
+
+                            <span id="sidebar-time">
+                                Loading...
+                            </span>
+
+                        </li>
+
+                    </ul>
+
+                    {% if is_instructor %}
+
+                    <div class="d-grid gap-2 mt-3">
+
+                        <a href="{% url 'courses:edit_live_session' course.slug session.id %}"
+                           class="btn btn-outline-primary">
+
+                            <i class="bi bi-pencil me-2"></i>
+
+                            Edit Session
+
+                        </a>
+
+                    </div>
+
+                    {% endif %}
+
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- SCRIPT -->
+<script>
+
+(function () {
+
+    'use strict';
+
+    // =========================
+    // NEXT SESSION SCHEDULING (THU 10:00 for Q&A, MON 09:00 for Workshop)
+    // If a scheduled session has already passed, we automatically advance by 7 days.
+    // =========================
+
+    function pad2(n) {
+        return n.toString().padStart(2, '0');
+    }
+
+    function formatSessionDate(d) {
+        // Exact format: 'Month DD, YYYY HH:MM AM/PM'
+        const month = d.toLocaleString('en-US', { month: 'long' });
+        const day = pad2(d.getDate());
+        const year = d.getFullYear();
+
+        let hours = d.getHours();
+        const ampm = hours >= 12 ? 'PM' : 'AM';
+        hours = hours % 12;
+        if (hours === 0) hours = 12;
+
+        const minutes = pad2(d.getMinutes());
+
+        return `${month} ${day}, ${year} ${pad2(hours)}:${minutes} ${ampm}`;
+    }
+
+    function getNextOccurrence(baseDayOfWeek /* 0=Sun..6=Sat */, hour24, minute) {
+        const now = new Date();
+
+        // Candidate this week at the scheduled time
+        const candidate = new Date(now);
+        const currentDow = candidate.getDay();
+        let deltaDays = (baseDayOfWeek - currentDow + 7) % 7;
+
+        candidate.setHours(hour24, minute, 0, 0);
+        candidate.setDate(candidate.getDate() + deltaDays);
+
+        // If candidate is not strictly in the future, move +7 days
+        if (candidate.getTime() <= now.getTime()) {
+            candidate.setDate(candidate.getDate() + 7);
+        }
+
+        return candidate;
+    }
+
+    // Schedule definition
+    // Live Q&A Session: Thursday at 10:00 AM (60 min)
+    // Hands-on Workshop: Monday at 9:00 AM (90 min)
+    // If your current page represents only one session, we still compute the *next* occurrence for the
+    // relevant slot by picking whichever is closer in time AFTER now.
+
+    const nextQa = getNextOccurrence(4, 10, 0);   // Thu
+    const nextWorkshop = getNextOccurrence(1, 9, 0); // Mon
+
+    // Choose the next upcoming session among the two schedules.
+    const nextSession = (nextQa.getTime() <= nextWorkshop.getTime()) ? nextQa : nextWorkshop;
+
+    // =========================
+    // SHOW DATE/TIME
+    // =========================
+
+    document.getElementById('session-date').innerText =
+        nextSession.toLocaleDateString('en-US', {
+            month: 'short',
+            day: '2-digit',
+            year: 'numeric'
+        });
+
+    // Keep existing separation of date + time in the template.
+    // session-time should display HH:MM AM/PM
+    document.getElementById('session-time').innerText =
+        nextSession.toLocaleTimeString('en-US', {
+            hour: 'numeric',
+            minute: '2-digit'
+        });
+
+    // Sidebar keeps standard formats already used in the template.
+    document.getElementById('sidebar-date').innerText =
+        nextSession.toLocaleDateString();
+
+    document.getElementById('sidebar-time').innerText =
+        nextSession.toLocaleTimeString([], {
+            hour: '2-digit',
+            minute: '2-digit'
+        });
+
+
+    // =========================
+    // MAIN VARIABLES
+    // =========================
+
+    const scheduledTime = nextSession.getTime();
+
+
+    const meetingLink =
+        '{{ session.meeting_link|default:"" }}';
+
+    const isRegistered =
+        {{ is_registered|yesno:"true,false" }};
+
+    const isInstructor =
+        {{ is_instructor|yesno:"true,false" }};
+
+    const hasAccess =
+        isRegistered || isInstructor;
+
+
+    // =========================
+    // ELEMENTS
+    // =========================
+
+    const joinContainer =
+        document.getElementById('join-button-container');
+
+    const countdownSection =
+        document.getElementById('countdown-section');
+
+    const joinLink =
+        document.getElementById('join-link');
+
+    const daysEl =
+        document.getElementById('days');
+
+    const hoursEl =
+        document.getElementById('hours');
+
+    const minutesEl =
+        document.getElementById('minutes');
+
+    const secondsEl =
+        document.getElementById('seconds');
+
+
+    // =========================
+    // COUNTDOWN FUNCTION
+    // =========================
+
+    function updateDisplay() {
+
+        const now =
+            Date.now();
+
+        let distance =
+            scheduledTime - now;
+
+
+        // BEFORE SESSION
+        if (distance > 0) {
+
+            const days =
+                Math.floor(distance / 86400000);
+
+            const hours =
+                Math.floor((distance % 86400000) / 3600000);
+
+            const minutes =
+                Math.floor((distance % 3600000) / 60000);
+
+            const seconds =
+                Math.floor((distance % 60000) / 1000);
+
+
+            daysEl.textContent =
+                days.toString().padStart(2, '0');
+
+            hoursEl.textContent =
+                hours.toString().padStart(2, '0');
+
+            minutesEl.textContent =
+                minutes.toString().padStart(2, '0');
+
+            secondsEl.textContent =
+                seconds.toString().padStart(2, '0');
+
+
+            joinContainer.style.display =
+                'none';
+
+            if (countdownSection) {
+
+                countdownSection.style.display =
+                    'block';
+
+            }
+
+        }
+
+        // SESSION LIVE
+        else {
+
+            if (countdownSection) {
+
+                countdownSection.style.display =
+                    'none';
+
+            }
+
+            if (hasAccess && meetingLink) {
+
+                joinContainer.style.display =
+                    'block';
+
+                joinLink.style.display =
+                    'inline-block';
+
+                joinLink.classList.add(
+                    'pulse-active'
+                );
+            }
+        }
+    }
+
+    // INITIAL RUN
+    updateDisplay();
+
+    // UPDATE EVERY SECOND
+    setInterval(updateDisplay, 1000);
+
+})();
+</script>
+
+<!-- STYLES -->
+<style>
+
+.count-num{
+    font-size:2.5rem;
+    font-weight:700;
+    color:#0d6efd;
+    min-width:50px;
+}
+
+.join-hero{
+    animation:slideDown .5s ease;
+}
+
+@keyframes slideDown{
+
+    from{
+        opacity:0;
+        transform:translateY(-20px);
+    }
+
+    to{
+        opacity:1;
+        transform:translateY(0);
+    }
+}
+
+.pulse-active{
+    animation:pulse 2s infinite;
+}
+
+@keyframes pulse{
+
+    0%,100%{
+        box-shadow:0 0 0 0 rgba(255,255,255,.7);
+    }
+
+    50%{
+        box-shadow:0 0 0 20px rgba(255,255,255,0);
+    }
+}
+
+.btn-white{
+
+    color:#dc3545 !important;
+    background:white !important;
+    border:0 !important;
+    font-weight:600;
+    text-transform:uppercase;
+    letter-spacing:.5px;
+    transition:all .3s;
+}
+
+.btn-white:hover{
+
+    background:#f8f9fa !important;
+    transform:translateY(-3px);
+    box-shadow:0 12px 40px rgba(0,0,0,.3) !important;
+}
+
+</style>
+
+{% endblock %}
+

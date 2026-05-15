@@ -1,0 +1,186 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ quiz.title }} - LearnHub{% endblock %}
+
+{% block content %}
+<div class="quiz-experience-container py-5" style="background: #f1f5f9; min-height: 100vh;">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <!-- Quiz Header -->
+                <div class="bg-white rounded-4 shadow-sm p-4 mb-5 border-start border-4 border-indigo">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="badge bg-indigo-soft text-indigo px-3 py-2 rounded-pill fw-bold">KNOWLEDGE CHECK</span>
+                        <div class="d-flex gap-4">
+                            <div class="text-center">
+                                <span class="d-block text-muted small fw-bold uppercase">Questions</span>
+                                <span class="fw-bold text-dark">{{ quiz.total_questions }}</span>
+                            </div>
+                            <div class="text-center border-start ps-4">
+                                <span class="d-block text-muted small fw-bold uppercase">Passing Score</span>
+                                <span class="fw-bold text-dark">{{ quiz.passing_score }}%</span>
+                            </div>
+                        </div>
+                    </div>
+                    <h2 class="fw-bold text-dark mb-2">{{ quiz.title }}</h2>
+                    <p class="text-muted mb-0">{{ quiz.description }}</p>
+                </div>
+
+                <!-- Quiz Form -->
+                <form method="post" action="{% url 'courses:submit_quiz' quiz.id %}" id="quiz-form">
+                    {% csrf_token %}
+                    
+                    {% for question in questions %}
+                    <div class="card border-0 shadow-sm rounded-4 mb-4 question-block overflow-hidden">
+                        <div class="card-header bg-white border-0 pt-4 px-4 pb-0">
+                            <div class="d-flex align-items-start">
+                                <div class="bg-indigo text-white rounded-3 me-3 d-flex align-items-center justify-content-center shadow-sm" style="width: 36px; height: 36px; flex-shrink: 0;">
+                                    {{ forloop.counter }}
+                                </div>
+                                <h5 class="fw-bold text-dark leading-snug">{{ question.text }}</h5>
+                            </div>
+                        </div>
+                        <div class="card-body p-4">
+                            <div class="choices-container">
+                                {% if question.question_type == 'mcq' or question.question_type == 'tf' %}
+                                    {% for choice in question.choices.all %}
+                                    <div class="mb-3">
+                                        <input type="radio" class="btn-check" name="{{ question.id }}" id="q{{ question.id }}_c{{ choice.id }}" value="{{ choice.id }}" required>
+                                        <label class="btn btn-outline-light text-start p-4 w-100 rounded-4 border-2 choice-box" for="q{{ question.id }}_c{{ choice.id }}">
+                                            <div class="d-flex align-items-center">
+                                                <div class="radio-indicator me-3"></div>
+                                                <span class="text-dark fw-medium">{{ choice.text }}</span>
+                                            </div>
+                                        </label>
+                                    </div>
+                                    {% endfor %}
+                                {% elif question.question_type == 'fib' %}
+                                    <div class="mb-3">
+                                        <input type="text" name="{{ question.id }}" class="form-control form-control-lg rounded-4 p-3 border-2" placeholder="Type your answer here..." required>
+                                    </div>
+                                {% elif question.question_type == 'sa' %}
+                                    <div class="mb-3">
+                                        <textarea name="{{ question.id }}" class="form-control form-control-lg rounded-4 p-4 border-2" rows="3" placeholder="Write your response..." required></textarea>
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+
+                    <!-- Navigation and Submit -->
+                    <div class="sticky-bottom bg-white p-4 shadow-lg rounded-4 mt-5 border border-light">
+                        <div class="d-flex flex-column align-items-center">
+                            <button type="submit" name="submit-quiz" class="btn btn-indigo btn-lg px-5 py-3 rounded-pill fw-bold shadow-sm mb-2" id="submit-btn" disabled>
+                                <i class="bi bi-send-check-fill me-2"></i> Submit Assessment
+                            </button>
+                            <p class="text-muted small mb-0" id="validation-hint">Please answer all questions to enable submission</p>
+                            <p class="text-success small mb-0 d-none" id="ready-hint">Ready to submit! Good luck!</p>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    :root {
+        --indigo: #6366f1;
+        --indigo-soft: #e0e7ff;
+    }
+    .text-indigo { color: var(--indigo); }
+    .bg-indigo { background-color: var(--indigo); }
+    .bg-indigo-soft { background-color: var(--indigo-soft); }
+    .btn-indigo { background-color: var(--indigo); color: white; border: none; }
+    .btn-indigo:hover { background-color: #4f46e5; color: white; }
+    .btn-indigo:disabled { background-color: #94a3b8; opacity: 0.6; }
+
+    .choice-box {
+        border-color: #f1f5f9 !important;
+        background-color: #f8fafc !important;
+        transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .choice-box:hover {
+        border-color: #cbd5e1 !important;
+        background-color: #f1f5f9 !important;
+        transform: translateX(4px);
+    }
+    .btn-check:checked + .choice-box {
+        background-color: #eff6ff !important;
+        border-color: var(--indigo) !important;
+        box-shadow: 0 4px 12px rgba(99, 102, 241, 0.1) !important;
+    }
+    .radio-indicator {
+        width: 22px;
+        height: 22px;
+        border: 2px solid #e2e8f0;
+        border-radius: 50%;
+        position: relative;
+        flex-shrink: 0;
+    }
+    .btn-check:checked + .choice-box .radio-indicator {
+        border-color: var(--indigo);
+        background-color: var(--indigo);
+    }
+    .btn-check:checked + .choice-box .radio-indicator::after {
+        content: '';
+        position: absolute;
+        width: 8px;
+        height: 8px;
+        background-color: white;
+        border-radius: 50%;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+    }
+    .sticky-bottom {
+        position: sticky;
+        bottom: 2rem;
+        z-index: 1000;
+    }
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('quiz-form');
+    const submitBtn = document.getElementById('submit-btn');
+    const validationHint = document.getElementById('validation-hint');
+    const readyHint = document.getElementById('ready-hint');
+    const inputs = form.querySelectorAll('input[type="radio"]');
+    const totalQuestions = {{ questions|length }};
+    
+    function validateForm() {
+        const checkedRadios = form.querySelectorAll('input[type="radio"]:checked').length;
+        const filledTextInputs = Array.from(form.querySelectorAll('input[type="text"]')).filter(i => i.value.trim() !== "").length;
+        const filledTextareas = Array.from(form.querySelectorAll('textarea')).filter(i => i.value.trim() !== "").length;
+        
+        const totalAnswered = checkedRadios + filledTextInputs + filledTextareas;
+        
+        if (totalAnswered === totalQuestions) {
+            submitBtn.disabled = false;
+            validationHint.classList.add('d-none');
+            readyHint.classList.remove('d-none');
+        } else {
+            submitBtn.disabled = true;
+            validationHint.classList.remove('d-none');
+            readyHint.classList.add('d-none');
+        }
+    }
+    
+    inputs.forEach(input => {
+        input.addEventListener('change', validateForm);
+        if (input.type === 'text') {
+            input.addEventListener('input', validateForm);
+        }
+    });
+    
+    // Also attach to textareas
+    form.querySelectorAll('textarea').forEach(area => {
+        area.addEventListener('input', validateForm);
+    });
+    
+    validateForm();
+});
+</script>
+{% endblock %}

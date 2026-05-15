@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+
+{% block title %}My Learning - LearnHub{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="mb-0">My Learning</h2>
+        <a href="{% url 'courses:quiz_history' %}" class="btn btn-outline-primary rounded-pill">
+            <i class="bi bi-clock-history me-2"></i> Quiz History
+        </a>
+    </div>
+
+    {% for item in learning_data %}
+    <div class="card mb-4 shadow-sm">
+        <div class="card-body">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h4>{{ item.course.title }}</h4>
+                    <p class="text-muted">
+                        <a href="{% url 'accounts:instructor_detail' item.course.instructor.username %}" class="text-decoration-none text-muted">
+                            {{ item.course.instructor.username }}
+                            {% if item.course.instructor.profile.is_expert %}<i class="bi bi-patch-check-fill text-primary ms-1"></i>{% endif %}
+                        </a>
+                        &middot; {{ item.course.category.name }}
+                    </p>
+
+                    <div class="d-flex justify-content-between mb-1">
+                        <small>Progress</small>
+                        <small>{{ item.progress }}%</small>
+                    </div>
+                    <div class="progress mb-3">
+                        <div class="progress-bar bg-success" role="progressbar" style="width: {{ item.progress }}%">
+                            {% if item.progress > 10 %}{{ item.progress }}%{% endif %}
+                        </div>
+                    </div>
+
+                    {% with first_lesson=item.course.lessons.first %}
+                        {% if first_lesson and item.progress < 100 %}
+                            <a href="{% url 'courses:lesson_detail' item.course.slug first_lesson.order %}" class="btn btn-primary">
+                                {% if item.progress == 0 %}Start Learning{% else %}Continue{% endif %}
+                            </a>
+                        {% endif %}
+                        {% if item.progress == 100 %}
+                            <span class="badge bg-success fs-6"><i class="bi bi-check-circle"></i> Completed</span>
+                            <a href="{% url 'courses:certificate' item.course.slug %}" class="btn btn-outline-primary ms-2">Get Certificate</a>
+                        {% endif %}
+                    {% endwith %}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="text-center py-5">
+        <i class="bi bi-book display-4 text-muted"></i>
+        <p class="text-muted mt-3">You haven't enrolled in any courses yet.</p>
+        <a href="{% url 'courses:course_list' %}" class="btn btn-primary">Browse Courses</a>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

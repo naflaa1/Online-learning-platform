@@ -1,0 +1,132 @@
+{% extends 'base.html' %}
+
+{% block title %}Checkout - {{ course.title }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="card shadow-lg border-0">
+                <div class="row g-0">
+                    <!-- Left Side: Order Summary -->
+                    <div class="col-md-4 bg-light p-4 border-end">
+                        <h4 class="mb-4">Order Summary</h4>
+                        <div class="mb-4">
+                            <label class="text-muted small">Course</label>
+                            <h6 class="fw-bold">{{ course.title }}</h6>
+                            <p class="small text-muted mb-0">Instructor: {{ course.instructor.username }}</p>
+                        </div>
+                        <hr>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Price</span>
+                            <span>₹{{ course.price }}</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-4">
+                            <span class="fw-bold">Total</span>
+                            <span class="fw-bold text-primary fs-4">₹{{ course.price }}</span>
+                        </div>
+                        <div class="alert alert-info py-2 small">
+                            <i class="bi bi-shield-check"></i> Secure Checkout
+                        </div>
+                    </div>
+
+                    <!-- Right Side: Payment Methods -->
+                    <div class="col-md-8 p-4">
+                        <h4 class="mb-4">Select Payment Method</h4>
+                        
+                        <form method="POST" id="checkout-form">
+                            {% csrf_token %}
+                            <input type="hidden" name="payment_method" id="selected-method" value="card">
+
+                            <div class="nav nav-pills mb-4" id="pills-tab" role="tablist">
+                                <button class="nav-link active me-2" id="method-card-tab" data-bs-toggle="pill" data-bs-target="#method-card" type="button" onclick="document.getElementById('selected-method').value='card'">
+                                    <i class="bi bi-credit-card me-2"></i>Card
+                                </button>
+                                <button class="nav-link me-2" id="method-upi-tab" data-bs-toggle="pill" data-bs-target="#method-upi" type="button" onclick="document.getElementById('selected-method').value='upi'">
+                                    <i class="bi bi-qr-code-scan me-2"></i>UPI
+                                </button>
+                                <button class="nav-link" id="method-nb-tab" data-bs-toggle="pill" data-bs-target="#method-nb" type="button" onclick="document.getElementById('selected-method').value='netbanking'">
+                                    <i class="bi bi-bank me-2"></i>Net Banking
+                                </button>
+                            </div>
+
+                            <div class="tab-content" id="pills-tabContent">
+                                <!-- Card Info -->
+                                <div class="tab-pane fade show active" id="method-card">
+                                    <div class="row g-3">
+                                        <div class="col-12">
+                                            <label class="form-label small fw-bold">Card Number</label>
+                                            <input type="text" class="form-control" placeholder="0000 0000 0000 0000" maxlength="19">
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label small fw-bold">Expiry Date</label>
+                                            <input type="text" class="form-control" placeholder="MM/YY" maxlength="5">
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label small fw-bold">CVV</label>
+                                            <input type="password" class="form-control" placeholder="***" maxlength="3">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- UPI Info -->
+                                <div class="tab-pane fade" id="method-upi">
+                                    <div class="mb-4">
+                                        <label class="form-label small fw-bold">Enter UPI ID (VPA)</label>
+                                        <div class="input-group">
+                                            <input type="text" class="form-control" placeholder="username@bank">
+                                            <button class="btn btn-outline-secondary" type="button">Verify</button>
+                                        </div>
+                                        <div class="form-text">Example: user@okaxis, user@upi</div>
+                                    </div>
+                                    <div class="text-center bg-light p-3 rounded">
+                                        <p class="small mb-2">Or Scan QR Code</p>
+                                        <div class="bg-white d-inline-block p-2 rounded border">
+                                            <i class="bi bi-qr-code" style="font-size: 80px;"></i>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Net Banking Info -->
+                                <div class="tab-pane fade" id="method-nb">
+                                    <label class="form-label small fw-bold">Select Bank</label>
+                                    <select class="form-select">
+                                        <option value="">Select your bank</option>
+                                        <option>SBI</option>
+                                        <option>HDFC Bank</option>
+                                        <option>ICICI Bank</option>
+                                        <option>Axis Bank</option>
+                                        <option>Kotak Mahindra</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="mt-5">
+                                <button type="submit" class="btn btn-primary btn-lg w-100 py-3 fw-bold">
+                                    Pay ₹{{ course.price }}
+                                </button>
+                                <p class="text-center mt-3 text-muted small">
+                                    <i class="bi bi-lock-fill"></i> Your payment is fully encrypted and secure.
+                                </p>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .nav-pills .nav-link {
+        border: 1px solid #dee2e6;
+        color: #6c757d;
+        background: #fff;
+    }
+    .nav-pills .nav-link.active {
+        background-color: var(--bs-primary);
+        color: #fff;
+        border-color: var(--bs-primary);
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ instructor.get_full_name|default:instructor.username }} - Expert Instructor{% endblock %}
+
+{% block content %}
+<div class="instructor-profile py-5">
+    <div class="container">
+        <!-- Hero Section -->
+        <div class="card border-0 shadow-lg overflow-hidden mb-5" style="border-radius: 20px; background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);">
+            <div class="row g-0">
+                <div class="col-md-4 bg-primary d-flex align-items-center justify-content-center py-5">
+                    {% if profile.avatar %}
+                        <img src="{{ profile.avatar.url }}" alt="{{ instructor.username }}" class="rounded-circle border border-4 border-white shadow" style="width: 200px; height: 200px; object-fit: cover;">
+                    {% else %}
+                        <div class="rounded-circle bg-white d-flex align-items-center justify-content-center shadow" style="width: 200px; height: 200px;">
+                            <i class="bi bi-person-fill text-primary" style="font-size: 8rem;"></i>
+                        </div>
+                    {% endif %}
+                </div>
+                <div class="col-md-8">
+                    <div class="card-body p-5">
+                        <div class="d-flex align-items-center mb-3">
+                            <h1 class="fw-bold mb-0 me-3">{{ instructor.get_full_name|default:instructor.username }}</h1>
+                            {% if profile.is_expert %}
+                                <span class="badge rounded-pill bg-warning text-dark px-3 py-2 shadow-sm">
+                                    <i class="bi bi-patch-check-fill me-1"></i> Expert Instructor
+                                </span>
+                            {% endif %}
+                        </div>
+                        
+                        {% if profile.expertise_area %}
+                            <p class="text-primary fw-bold mb-4" style="font-size: 1.2rem; letter-spacing: 1px; text-transform: uppercase;">
+                                <i class="bi bi-terminal me-2"></i> {{ profile.expertise_area }}
+                            </p>
+                        {% endif %}
+
+                        <div class="mb-4">
+                            <h5 class="fw-bold text-muted text-uppercase small mb-3">Biography</h5>
+                            <p class="lead text-dark" style="line-height: 1.8;">
+                                {{ profile.bio|default:"This instructor hasn't provided a biography yet." }}
+                            </p>
+                        </div>
+
+                        <div class="d-flex gap-4">
+                            <div class="text-center">
+                                <h4 class="fw-bold mb-0">{{ courses.count }}</h4>
+                                <small class="text-muted">Courses</small>
+                            </div>
+                            <div class="text-center">
+                                <h4 class="fw-bold mb-0">{{ instructor.enrollments.count|default:"0" }}</h4>
+                                <small class="text-muted">Students</small>
+                            </div>
+                            <div class="text-center">
+                                <h4 class="fw-bold mb-0">{% if avg_rating %}{{ avg_rating|floatformat:1 }}{% else %}4.9{% endif %}</h4>
+                                <small class="text-muted">Rating</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Instructor's Courses -->
+        <h3 class="fw-bold mb-4">Courses by {{ instructor.first_name|default:instructor.username }}</h3>
+        <div class="row g-4">
+            {% for course in courses %}
+            <div class="col-md-4">
+                <div class="card h-100 shadow-sm border-0 course-card" style="border-radius: 15px; transition: all 0.3s ease;">
+                    {% if course.image %}
+                        <img src="{{ course.image.url }}" class="card-img-top" alt="{{ course.title }}" style="height: 200px; object-fit: cover; border-top-left-radius: 15px; border-top-right-radius: 15px;">
+                    {% else %}
+                        <div class="card-img-top course-placeholder-{{ course.category.slug|default:'default' }} d-flex align-items-center justify-content-center" style="height: 200px; border-top-left-radius: 15px; border-top-right-radius: 15px;">
+                            <i class="bi bi-book text-white" style="font-size: 3rem;"></i>
+                        </div>
+                    {% endif %}
+                    <div class="card-body p-4">
+                        <span class="badge bg-light text-primary mb-2">{{ course.category.name }}</span>
+                        <h5 class="card-title fw-bold mb-3">{{ course.title }}</h5>
+                        <p class="card-text text-muted small mb-4">{{ course.description|truncatewords:15 }}</p>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="fw-bold text-primary">₹{{ course.price }}</span>
+                            <a href="{% url 'courses:course_detail' course.slug %}" class="btn btn-sm btn-primary px-3 rounded-pill">Enroll Now</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12">
+                <p class="text-muted italic">No published courses yet.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<style>
+.course-card:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 15px 30px rgba(0,0,0,0.1) !important;
+}
+</style>
+{% endblock %}

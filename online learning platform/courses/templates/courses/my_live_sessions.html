@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+
+{% block title %}My Live Sessions - LearnHub{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row mb-4">
+        <div class="col">
+            <h1 class="fw-bold text-dark">My Live Sessions</h1>
+            <p class="text-muted">View and manage your registered live sessions</p>
+        </div>
+    </div>
+
+    <!-- Upcoming Sessions -->
+    <div class="row mb-5">
+        <div class="col">
+            <h4 class="fw-bold mb-4">Upcoming Sessions</h4>
+            {% if upcoming_sessions %}
+                <div class="row g-4">
+                    {% for item in upcoming_sessions %}
+                    <div class="col-md-6 col-lg-4">
+                        <div class="card border-0 shadow-sm h-100" style="border-radius: 12px;">
+                            <div class="card-body">
+                                <span class="badge bg-primary mb-2">{{ item.course.title }}</span>
+                                <h5 class="fw-bold mt-2">{{ item.session.title }}</h5>
+                                <p class="text-muted small mb-3">{{ item.session.description|truncatechars:100 }}</p>
+                                
+                                <div class="d-flex align-items-center mb-2">
+                                    <i class="bi bi-calendar-event text-primary me-2"></i>
+                                    <small class="text-muted">{{ item.session.next_occurrence|date:"M d, Y" }} at {{ item.session.next_occurrence|time:"g:i A" }}</small>
+                                </div>
+                                
+                                <div class="d-flex align-items-center mb-3">
+                                    <i class="bi bi-clock text-muted me-2"></i>
+                                    <small class="text-muted">{{ item.session.duration_minutes }} min</small>
+                                </div>
+                                
+                                <a href="{% url 'courses:live_session_detail' item.course.slug item.session.id %}" class="btn btn-primary btn-sm w-100">
+                                    View Details
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="alert alert-info">
+                    <i class="bi bi-calendar-x me-2"></i>No upcoming live sessions. Check back later!
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Past Sessions -->
+    <div class="row">
+        <div class="col">
+            <h4 class="fw-bold mb-4">Past Sessions</h4>
+            {% if past_sessions %}
+                <div class="row g-4">
+                    {% for item in past_sessions %}
+                    <div class="col-md-6 col-lg-4">
+                        <div class="card border-0 shadow-sm h-100" style="border-radius: 12px;">
+                            <div class="card-body">
+                                <span class="badge bg-secondary mb-2">{{ item.course.title }}</span>
+                                <h5 class="fw-bold mt-2">{{ item.session.title }}</h5>
+                                <p class="text-muted small mb-3">{{ item.session.description|truncatechars:100 }}</p>
+                                
+                                <div class="d-flex align-items-center mb-2">
+                                    <i class="bi bi-calendar-event text-muted me-2"></i>
+                                    <small class="text-muted">{{ item.session.next_occurrence|date:"M d, Y" }}</small>
+                                </div>
+                                
+                                {% if item.registration.attended %}
+                                    <span class="badge bg-success"><i class="bi bi-check-circle me-1"></i>Attended</span>
+                                {% else %}
+                                    <span class="badge bg-warning"><i class="bi bi-x-circle me-1"></i>Missed</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="text-muted">No past sessions.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

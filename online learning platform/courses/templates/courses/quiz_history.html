@@ -1,0 +1,227 @@
+{% extends 'base.html' %}
+
+{% block title %}Quiz History - LearnHub{% endblock %}
+
+{% block content %}
+<div class="quiz-history-page py-5" style="background: #f8fafc; min-height: 100vh;">
+    <div class="container">
+        <!-- Header Section -->
+        <div class="row mb-5">
+            <div class="col-lg-8">
+                <h1 class="display-5 fw-bold text-dark mb-2">Quiz Performance</h1>
+                <p class="text-muted fs-5">Track your progress and review your assessment history</p>
+            </div>
+            <div class="col-lg-4 text-lg-end align-self-end">
+                <a href="{% url 'courses:my_learning' %}" class="btn btn-outline-dark rounded-pill px-4">
+                    <i class="bi bi-arrow-left me-2"></i> Dashboard
+                </a>
+            </div>
+        </div>
+
+        <!-- Statistics Cards -->
+        <div class="row mb-5 g-4">
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow-sm rounded-4 bg-white">
+                    <div class="card-body d-flex align-items-center p-4">
+                        <div class="icon-shape bg-indigo-soft text-indigo rounded-3 me-4"
+                            style="width: 60px; height: 60px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem;">
+                            <i class="bi bi-journal-check"></i>
+                        </div>
+                        <div>
+                            <h3 class="fw-bold text-dark mb-0">{{ total_attempts }}</h3>
+                            <p class="text-muted small text-uppercase fw-bold mb-0">Total Attempts</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow-sm rounded-4 bg-white">
+                    <div class="card-body d-flex align-items-center p-4">
+                        <div class="icon-shape bg-emerald-soft text-emerald rounded-3 me-4"
+                            style="width: 60px; height: 60px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem;">
+                            <i class="bi bi-patch-check"></i>
+                        </div>
+                        <div>
+                            <h3 class="fw-bold text-dark mb-0">{{ passed_attempts }}</h3>
+                            <p class="text-muted small text-uppercase fw-bold mb-0">Assessments Passed</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow-sm rounded-4 bg-white">
+                    <div class="card-body d-flex align-items-center p-4">
+                        <div class="icon-shape bg-amber-soft text-amber rounded-3 me-4"
+                            style="width: 60px; height: 60px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem;">
+                            <i class="bi bi-graph-up-arrow"></i>
+                        </div>
+                        <div>
+                            <h3 class="fw-bold text-dark mb-0">{{ avg_score }}%</h3>
+                            <p class="text-muted small text-uppercase fw-bold mb-0">Average Score</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quiz History Table -->
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+            <div class="card-header bg-white border-bottom p-4">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0 fw-bold text-dark">
+                        <i class="bi bi-clock-history me-2 text-indigo"></i> Recent Attempts
+                    </h5>
+                    <span class="badge bg-light text-muted fw-normal">{{ attempts|length }} attempts found</span>
+                </div>
+            </div>
+
+            <div class="card-body p-0">
+                {% if attempts %}
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0 align-middle">
+                        <thead class="bg-light fw-bold text-uppercase small text-muted">
+                            <tr>
+                                <th class="ps-4 py-3 border-0">Course & Quiz</th>
+                                <th class="py-3 text-center border-0">Score</th>
+                                <th class="py-3 text-center border-0">Status</th>
+                                <th class="py-3 border-0">Date</th>
+                                <th class="py-3 text-end pe-4 border-0">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for attempt in attempts %}
+                            <tr>
+                                <td class="ps-4 py-4">
+                                    <div class="d-flex align-items-center">
+                                        <div class="bg-indigo-soft text-indigo rounded-circle me-3 d-flex align-items-center justify-content-center"
+                                            style="width: 40px; height: 40px;">
+                                            <i class="bi bi-file-text"></i>
+                                        </div>
+                                        <div>
+                                            <h6 class="mb-1 fw-bold text-dark">{{ attempt.quiz.title }}</h6>
+                                            <small class="text-muted">{{ attempt.quiz.course.title }}</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="py-4 text-center">
+                                    <div class="d-inline-block text-center">
+                                        <h5
+                                            class="mb-1 fw-bold {% if attempt.passed %}text-emerald{% else %}text-danger{% endif %}">
+                                            {{ attempt.score }}%
+                                        </h5>
+                                        <div class="progress" style="height: 4px; width: 60px; border-radius: 2px;">
+                                            <div class="progress-bar {% if attempt.passed %}bg-emerald{% else %}bg-danger{% endif %}"
+                                                role="progressbar" style="width: {{ attempt.score }}%;"></div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="py-4 text-center">
+                                    {% if attempt.passed %}
+                                    <span class="badge bg-emerald-soft text-emerald rounded-pill px-3 py-2 fw-medium">
+                                        <i class="bi bi-check-circle-fill me-1"></i> Passed
+                                    </span>
+                                    {% else %}
+                                    <span class="badge bg-red-soft text-red rounded-pill px-3 py-2 fw-medium">
+                                        <i class="bi bi-x-circle-fill me-1"></i> Failed
+                                    </span>
+                                    {% endif %}
+                                </td>
+                                <td class="py-4">
+                                    <span class="text-dark d-block">{{ attempt.submitted_at|date:"M d, Y" }}</span>
+                                    <small class="text-muted">{{ attempt.submitted_at|time:"g:i A" }}</small>
+                                </td>
+                                <td class="py-4 text-end pe-4">
+                                    <a href="{% url 'courses:take_quiz' attempt.quiz.id %}"
+                                        class="btn btn-sm btn-indigo rounded-pill px-4">
+                                        Retake
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="p-5 text-center">
+                    <div class="mb-4">
+                        <i class="bi bi-journals text-muted opacity-25" style="font-size: 5rem;"></i>
+                    </div>
+                    <h4 class="text-dark fw-bold">No assessment history</h4>
+                    <p class="text-muted mx-auto" style="max-width: 400px;">You haven't completed any quizzes yet. Start
+                        a course to begin your learning journey.</p>
+                    <a href="{% url 'courses:course_list' %}"
+                        class="btn btn-indigo rounded-pill px-5 py-3 mt-3 fw-bold">
+                        Explore Courses
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    :root {
+        --indigo: #6366f1;
+        --indigo-soft: #e0e7ff;
+        --emerald: #10b981;
+        --emerald-soft: #d1fae5;
+        --amber: #f59e0b;
+        --amber-soft: #fef3c7;
+        --red: #ef4444;
+        --red-soft: #fee2e2;
+    }
+
+    .text-indigo {
+        color: var(--indigo);
+    }
+
+    .bg-indigo-soft {
+        background-color: var(--indigo-soft);
+    }
+
+    .text-emerald {
+        color: var(--emerald);
+    }
+
+    .bg-emerald-soft {
+        background-color: var(--emerald-soft);
+    }
+
+    .text-amber {
+        color: var(--amber);
+    }
+
+    .bg-amber-soft {
+        background-color: var(--amber-soft);
+    }
+
+    .text-red {
+        color: var(--red);
+    }
+
+    .bg-red-soft {
+        background-color: var(--red-soft);
+    }
+
+    .btn-indigo {
+        background-color: var(--indigo);
+        color: white;
+    }
+
+    .btn-indigo:hover {
+        background-color: #4f46e5;
+        color: white;
+    }
+
+    .table-hover tbody tr:hover {
+        background-color: #f1f5f9;
+    }
+
+    .progress {
+        background-color: #e2e8f0 !important;
+    }
+</style>
+{% endblock %}

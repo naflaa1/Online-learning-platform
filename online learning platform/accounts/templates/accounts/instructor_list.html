@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Our Expert Instructors - LearnHub{% endblock %}
+
+{% block content %}
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="row mb-5">
+            <div class="col-lg-8 mx-auto text-center">
+                <h1 class="display-4 fw-bold mb-3">Our Expert Instructors</h1>
+                <p class="lead text-muted">Learn from the best in the industry. Our instructors bring years of real-world experience to help you master new skills.</p>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            {% for profile in instructors %}
+            <div class="col-md-6 col-lg-4">
+                <div class="card h-100 border-0 shadow-sm instructor-card" style="border-radius: 15px; overflow: hidden; transition: transform 0.3s ease;">
+                    <div class="card-body p-4">
+                        <div class="d-flex align-items-center mb-4">
+                            {% if profile.avatar %}
+                                <img src="{{ profile.avatar.url }}" alt="{{ profile.user.username }}" class="rounded-circle border border-3 border-primary shadow-sm" style="width: 80px; height: 80px; object-fit: cover;">
+                            {% else %}
+                                <div class="rounded-circle bg-primary d-flex align-items-center justify-content-center shadow-sm" style="width: 80px; height: 80px;">
+                                    <span class="text-white fw-bold fs-2">{{ profile.user.username|make_list|first|upper }}</span>
+                                </div>
+                            {% endif %}
+                            <div class="ms-3">
+                                <h5 class="fw-bold mb-1">{{ profile.user.get_full_name|default:profile.user.username }}</h5>
+                                <p class="text-primary small mb-0 fw-bold text-uppercase" style="letter-spacing: 1px;">{{ profile.expertise_area|default:"Expert Instructor" }}</p>
+                                {% if profile.is_expert %}
+                                    <span class="badge bg-warning text-dark small mt-1">
+                                        <i class="bi bi-patch-check-fill me-1"></i> Expert
+                                    </span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <p class="text-muted mb-4" style="display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.6;">
+                            {{ profile.bio|default:"No biography available at the moment. This instructor is focused on delivering high-quality learning experiences for students." }}
+                        </p>
+
+                        <div class="d-flex justify-content-between align-items-center mt-auto pt-3 border-top">
+                            <div class="small text-muted">
+                                <i class="bi bi-book me-1"></i> {{ profile.user.courses_taught.count|default:"Multiple" }} Courses
+                            </div>
+                            <a href="{% url 'accounts:instructor_detail' profile.user.username %}" class="btn btn-outline-primary btn-sm rounded-pill px-3">View Profile</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12 text-center py-5">
+                <div class="mb-4">
+                    <i class="bi bi-people text-muted" style="font-size: 4rem;"></i>
+                </div>
+                <h3>No instructors found</h3>
+                <p class="text-muted">We're currently onboarding new experts. Check back soon!</p>
+                <a href="{% url 'accounts:home' %}" class="btn btn-primary mt-3">Go Back Home</a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<style>
+.instructor-card:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 1rem 3rem rgba(0,0,0,.1) !important;
+}
+.instructor-card {
+    background: #ffffff;
+}
+</style>
+{% endblock %}

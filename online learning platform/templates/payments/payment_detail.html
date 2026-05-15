@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+
+{% block title %}Payment Receipt - {{ payment.course.title }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card shadow-lg border-0">
+                <div class="card-header bg-primary text-white p-4 text-center">
+                    <h4 class="mb-0">Payment Receipt</h4>
+                    <p class="mb-0 opacity-75">Transaction ID: {{ payment.stripe_checkout_id }}</p>
+                </div>
+                <div class="card-body p-4">
+                    <div class="text-center mb-4">
+                        <h1 class="display-4 fw-bold">₹{{ payment.amount }}</h1>
+                        <span class="badge bg-{% if payment.status == 'completed' %}success{% elif payment.status == 'pending' %}warning{% else %}danger{% endif %} fs-6">
+                            {{ payment.status|title }}
+                        </span>
+                    </div>
+
+                    <div class="border-top pt-4">
+                        <div class="row mb-3">
+                            <div class="col-sm-4 text-muted">Course</div>
+                            <div class="col-sm-8 fw-bold text-end">{{ payment.course.title }}</div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-sm-4 text-muted">Purchased By</div>
+                            <div class="col-sm-8 text-end">{{ payment.user.get_full_name|default:payment.user.username }}</div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-sm-4 text-muted">Email</div>
+                            <div class="col-sm-8 text-end">{{ payment.user.email }}</div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-sm-4 text-muted">Date & Time</div>
+                            <div class="col-sm-8 text-end">{{ payment.created_at|date:"F d, Y H:i" }}</div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-sm-4 text-muted">Currency</div>
+                            <div class="col-sm-8 text-end text-uppercase">INR (₹)</div>
+                        </div>
+                    </div>
+
+                    <div class="alert alert-info mt-4 mb-0 d-flex align-items-center">
+                        <i class="bi bi-info-circle-fill me-2"></i>
+                        <div>This is a digital receipt for your course enrollment.</div>
+                    </div>
+                </div>
+                <div class="card-footer bg-light p-4 d-grid gap-2">
+                    <a href="{% url 'courses:course_detail' payment.course.slug %}" class="btn btn-primary">Go to Course</a>
+                    <a href="{% url 'accounts:dashboard' %}" class="btn btn-outline-secondary">Back to Dashboard</a>
+                    <button onclick="window.print()" class="btn btn-link text-muted mt-2">
+                        <i class="bi bi-printer"></i> Print Receipt
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+@media print {
+    .btn, .alert { display: none !important; }
+    .card { border: none !important; box-shadow: none !important; }
+}
+</style>
+{% endblock %}
