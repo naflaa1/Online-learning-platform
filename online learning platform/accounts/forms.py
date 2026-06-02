@@ -6,6 +6,11 @@ from .models import Profile
 
 class UserRegistrationForm(UserCreationForm):
     email = forms.EmailField(required=True)
+
+    # ✅ Add Full Name fields
+    first_name = forms.CharField(max_length=100, required=True)
+    last_name = forms.CharField(max_length=100, required=True)
+
     ROLE_CHOICES = (
         ('student', 'Student'),
         ('instructor', 'Instructor'),
@@ -14,17 +19,73 @@ class UserRegistrationForm(UserCreationForm):
 
     class Meta:
         model = User
-        fields = ['username', 'email', 'password1', 'password2', 'role']
+        fields = [
+            'first_name',
+            'last_name',
+            'username',
+            'email',
+            'password1',
+            'password2',
+            'role'
+        ]
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        # ❌ Remove help text
+        for field in self.fields.values():
+            field.help_text = None
+
+        # ✅ Placeholders + styling
+        self.fields['first_name'].widget.attrs.update({
+            'placeholder': 'First Name',
+            'class': 'form-control'
+        })
+
+        self.fields['last_name'].widget.attrs.update({
+            'placeholder': 'Last Name',
+            'class': 'form-control'
+        })
+
+        self.fields['username'].widget.attrs.update({
+            'placeholder': 'Username',
+            'class': 'form-control'
+        })
+
+        self.fields['email'].widget.attrs.update({
+            'placeholder': 'Email Address',
+            'class': 'form-control'
+        })
+
+        self.fields['password1'].widget.attrs.update({
+            'placeholder': 'Password',
+            'class': 'form-control'
+        })
+
+        self.fields['password2'].widget.attrs.update({
+            'placeholder': 'Confirm Password',
+            'class': 'form-control'
+        })
+
+        self.fields['role'].widget.attrs.update({
+            'class': 'form-check-input'
+        })
 
     def save(self, commit=True):
         user = super().save(commit=False)
+
+        # ✅ Save full name
+        user.first_name = self.cleaned_data['first_name']
+        user.last_name = self.cleaned_data['last_name']
         user.email = self.cleaned_data['email']
+
         if commit:
             user.save()
-            # Profile is created by the signal, we update the role
+
             profile, _ = Profile.objects.get_or_create(user=user)
             profile.role = self.cleaned_data['role']
             profile.save()
+
         return user
 
 

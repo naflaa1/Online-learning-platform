@@ -101,10 +101,12 @@ class Course(models.Model):
         if 'zero-to-hero-machine-learning' in self.slug:
             return '/static/images/Zero to HeroMachine Learning.png'
 
+        # if course thumbnails are stored in media/course_banners (ImageField), ensure MEDIA paths work
         if self.image:
             return self.image.url
-            
+
         # Smart category-based images
+
         mapping = {
             'programming': 'https://images.unsplash.com/photo-1587620962725-abab7fe55159?auto=format&fit=crop&q=80&w=800',
             'data-science': 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&q=80&w=800',

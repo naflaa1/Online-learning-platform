@@ -50,24 +50,29 @@
                                 </button>
                             </div>
 
-                            <div class="tab-content" id="pills-tabContent">
-                                <!-- Card Info -->
-                                <div class="tab-pane fade show active" id="method-card">
-                                    <div class="row g-3">
-                                        <div class="col-12">
-                                            <label class="form-label small fw-bold">Card Number</label>
-                                            <input type="text" class="form-control" placeholder="0000 0000 0000 0000" maxlength="19">
-                                        </div>
-                                        <div class="col-md-6">
-                                            <label class="form-label small fw-bold">Expiry Date</label>
-                                            <input type="text" class="form-control" placeholder="MM/YY" maxlength="5">
-                                        </div>
-                                        <div class="col-md-6">
-                                            <label class="form-label small fw-bold">CVV</label>
-                                            <input type="password" class="form-control" placeholder="***" maxlength="3">
-                                        </div>
-                                    </div>
-                                </div>
+                            <div class="row g-3">
+    <div class="col-12">
+        <label class="form-label small fw-bold">Card Type</label>
+        <select class="form-select" id="card-type">
+            <option value="debit">Debit Card</option>
+            <option value="credit">Credit Card</option>
+            <option value="atm">ATM Card</option>
+        </select>
+    </div>
+
+    <div class="col-12">
+        <label class="form-label small fw-bold">Card Number</label>
+        <input type="text" id="card-number" class="form-control" placeholder="0000 0000 0000 0000" maxlength="19">
+    </div>
+    <div class="col-md-6">
+        <label class="form-label small fw-bold">Expiry Date</label>
+        <input type="text" id="expiry-date" class="form-control" placeholder="MM/YY" maxlength="5">
+    </div>
+    <div class="col-md-6">
+        <label class="form-label small fw-bold">CVV</label>
+        <input type="password" id="cvv" class="form-control" placeholder="***" maxlength="3">
+    </div>
+</div>
 
                                 <!-- UPI Info -->
                                 <div class="tab-pane fade" id="method-upi">

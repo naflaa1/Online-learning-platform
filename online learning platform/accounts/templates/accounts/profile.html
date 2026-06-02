@@ -1,29 +1,30 @@
 {% extends 'base.html' %}
 
-{% block title %}Profile - LearnHub{% endblock %}
+{% block title %}My Profile - COURSEMATE{% endblock %}
 
 {% block content %}
 <div class="container py-5">
     <div class="row justify-content-center">
-        <div class="col-md-6 col-lg-5">
+        <div class="col-md-6 col-lg-4">
             <div class="card shadow">
-                <div class="card-body p-4">
-                    <h3 class="text-center mb-4">Edit Profile</h3>
-                    <form method="post" enctype="multipart/form-data">
-                        {% csrf_token %}
-                        {% for field in form %}
-                            <div class="mb-3">
-                                <label class="form-label">{{ field.label }}</label>
-                                {{ field }}
-                                {% if field.errors %}
-                                    <div class="text-danger small">{{ field.errors }}</div>
-                                {% endif %}
-                            </div>
-                        {% endfor %}
-                        <button type="submit" class="btn btn-primary w-100">Update Profile</button>
-                    </form>
-                    <div class="text-center mt-3">
-                        <a href="{% url 'accounts:dashboard' %}">Back to Dashboard</a>
+                <div class="card-body text-center p-4">
+                    <h3 class="mb-4">My Profile</h3>
+                    
+                    <div class="mb-3">
+                        <p class="text-muted mb-1">Username</p>
+                        <h5>{{ user.username }}</h5>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <p class="text-muted mb-1">Email Address</p>
+                        <h5>{{ user.email }}</h5>
+                    </div>
+
+                    <hr>
+                    
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'accounts:profile' %}" class="btn btn-primary">Edit Profile</a>
+                        <a href="{% url 'accounts:dashboard' %}" class="btn btn-outline-secondary">Back to Dashboard</a>
                     </div>
                 </div>
             </div>

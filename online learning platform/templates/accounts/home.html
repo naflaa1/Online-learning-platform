@@ -1,0 +1,182 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<!-- Hero Section: Split Layout -->
+<section class="ud-hero-split">
+    <div class="container">
+        <div class="row align-items-center">
+            <!-- Left Side: Image/Logo -->
+            <div class="col-lg-6 mb-4 mb-lg-0">
+                <div class="hero-image-side rounded shadow-lg">
+                    <!-- fallback logo (CSS hero background loads on desktop) -->
+                    <div class="p-4 d-lg-none text-center bg-white bg-opacity-75 h-100 d-flex flex-column justify-content-center">
+                        <i class="bi bi-mortarboard-fill hero-logo-anchor"></i>
+                        <h1 class="fw-bold">COURSEMATE</h1>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Side: Promotional Text -->
+            <div class="col-lg-6 px-lg-5">
+                <div class="hero-text-side">
+                    <i class="bi bi-mortarboard-fill hero-logo-anchor d-none d-lg-block"></i>
+                    <h1 class="display-4 fw-bold mb-4">Skills that drive you forward</h1>
+                    <p class="fs-4 text-muted mb-5">Technology and the world of work change fast. With us, you’re faster. Get the skills to achieve your goals.</p>
+                    <div class="d-grid d-md-flex gap-3">
+                        <a href="{% url 'courses:course_list' %}" class="btn ud-btn-primary rounded-0 px-5 py-3 fs-5">Browse Courses</a>
+                        <a href="{% url 'accounts:register' %}" class="btn ud-btn-outline rounded-0 px-5 py-3 fs-5">Join for Free</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="container py-4">
+
+    <!-- NEW: Skill Tiles Section -->
+    <div class="mb-5">
+        <h2 class="fw-bold mb-3">Learn what matters to you</h2>
+        <p class="text-muted mb-4 fs-5">Get the specialized skills you need for where you want to go.</p>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <a href="{% url 'courses:course_list' %}?category=programming" class="text-decoration-none">
+                    <div class="skill-tile">
+                        <div class="skill-tile-img" style="background-image: url('https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&q=80&w=600');"></div>
+                        <div class="skill-tile-overlay">
+                            <p class="skill-tile-title">Software Development</p>
+                        </div>
+                    </div>
+                </a>
+            </div>
+            <div class="col-md-4">
+                <a href="{% url 'courses:course_list' %}?category=business" class="text-decoration-none">
+                    <div class="skill-tile">
+                        <div class="skill-tile-img" style="background-image: url('https://images.unsplash.com/photo-1557804506-669a67965ba0?auto=format&fit=crop&q=80&w=600');"></div>
+                        <div class="skill-tile-overlay">
+                            <p class="skill-tile-title">Business & Fintech</p>
+                        </div>
+                    </div>
+                </a>
+            </div>
+            <div class="col-md-4">
+                <a href="{% url 'courses:course_list' %}?category=design" class="text-decoration-none">
+                    <div class="skill-tile">
+                        <div class="skill-tile-img" style="background-image: url('https://images.unsplash.com/photo-1509121701928-1538a243a3d7?auto=format&fit=crop&q=80&w=600');"></div>
+                        <div class="skill-tile-overlay">
+                            <p class="skill-tile-title">Creative Arts & Design</p>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Featured Courses Section -->
+    <div class="mb-5">
+        <h2 class="fw-bold mb-3">What to learn next</h2>
+        <p class="text-muted mb-4 fs-5">Our top featured courses picked for you.</p>
+        
+        <div class="row g-4">
+            {% for course in featured_courses %}
+            <div class="col-6 col-md-4 col-lg-3 col-xl-2">
+                <a href="{% url 'courses:course_detail' course.slug %}" class="text-decoration-none text-dark">
+                    <div class="card h-100 ud-course-card">
+                        <img src="{{ course.thumbnail }}" class="card-img-top border" alt="{{ course.title }}" style="height: 120px; object-fit: cover;">
+                        <div class="card-body px-0 py-2">
+                            <h6 class="ud-course-title">{{ course.title }}</h6>
+                            <p class="ud-course-instructor">{{ course.instructor.get_full_name|default:course.instructor.username }}</p>
+                            <div class="d-flex align-items-center mb-1">
+                                <span class="fw-bold text-warning me-1 small">4.8</span>
+                                <div class="text-warning small me-1">
+                                    <i class="bi bi-star-fill"></i>
+                                    <i class="bi bi-star-fill"></i>
+                                    <i class="bi bi-star-fill"></i>
+                                    <i class="bi bi-star-fill"></i>
+                                    <i class="bi bi-star-half"></i>
+                                </div>
+                                <span class="ud-rating-count">(2.5k)</span>
+                            </div>
+                            <div class="fw-bold">₹{{ course.price }}</div>
+                            {% if course.price > 1000 %}
+                                <div class="text-muted text-decoration-line-through small">₹3,999</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Categories Section -->
+    <div class="py-5 mb-5">
+        <h3 class="fw-bold mb-4">Top categories</h3>
+        <div class="row g-4">
+            {% for cat in categories|slice:":8" %}
+            <div class="col-6 col-md-3">
+                <a href="{% url 'courses:course_list' %}?category={{ cat.slug }}" class="text-decoration-none">
+                    <div class="card h-100 border-0 shadow-sm-hover bg-light" style="border-radius: 0;">
+                        <div class="card-body text-center p-4">
+                            <div class="mb-3">
+                                <i class="bi bi-{% if cat.slug == 'programming' %}code-slash{% elif cat.slug == 'design' %}palette{% elif cat.slug == 'business' %}briefcase{% elif cat.slug == 'data-science' %}graph-up{% else %}mortarboard{% endif %} fs-1 text-primary"></i>
+                            </div>
+                            <h6 class="fw-bold text-dark">{{ cat.name }}</h6>
+                        </div>
+                    </div>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Meet Our Expert Instructors -->
+    <div class="py-5 bg-light px-4 mb-5" style="border-radius: 10px;">
+        <div class="row align-items-center">
+            <div class="col-lg-4">
+                <h3 class="fw-bold mb-3">Learn from the experts</h3>
+                <p class="text-muted mb-4">Our instructors are among the top 1% of professionals in their fields, bringing real-world experience to every lesson.</p>
+                <a href="{% url 'accounts:instructor_list' %}" class="btn ud-btn-outline rounded-0">Explore All Instructors</a>
+            </div>
+            <div class="col-lg-8">
+                <div class="row g-4">
+                    {% for expert in expert_instructors %}
+                    <div class="col-sm-6">
+                        <a href="{% url 'accounts:instructor_detail' expert.user.username %}" class="text-decoration-none">
+                            <div class="d-flex align-items-center bg-white p-3 shadow-sm border h-100">
+                                {% if expert.avatar %}
+                                    <img src="{{ expert.avatar.url }}" class="rounded-circle me-3" style="width: 64px; height: 64px; object-fit: cover;">
+                                {% else %}
+                                    <div class="bg-dark rounded-circle me-3 d-flex align-items-center justify-content-center text-white" style="width: 64px; height: 64px;">
+                                        {{ expert.user.username|make_list|first|upper }}
+                                    </div>
+                                {% endif %}
+                                <div>
+                                    <h6 class="fw-bold text-dark mb-0">{{ expert.user.get_full_name|default:expert.user.username }}</h6>
+                                    <p class="text-primary small mb-0">{{ expert.expertise_area }}</p>
+                                    <span class="ud-badge-expert mt-1 d-inline-block">Expert</span>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Become an Instructor CTA -->
+    <div class="row align-items-center py-5 mt-5">
+        <div class="col-md-6 text-center mb-4 mb-md-0">
+            <img src="https://images.unsplash.com/photo-1524178232363-1fb2b075b655?auto=format&fit=crop&q=80&w=600" class="img-fluid rounded shadow-lg" style="max-width: 500px;" alt="Teach">
+        </div>
+        <div class="col-md-5">
+            <h2 class="fw-bold mb-3">Become an instructor</h2>
+            <p class="fs-5 mb-4">Instructors from around the world teach millions of learners on LearnHub. We provide the tools and skills to teach what you love.</p>
+            <a href="{% url 'accounts:register' %}" class="btn ud-btn-primary rounded-0 px-4">Start teaching today</a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

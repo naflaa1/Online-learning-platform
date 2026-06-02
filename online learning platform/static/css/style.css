@@ -214,11 +214,20 @@ footer {
     padding: 10px 20px 10px 40px;
 }
 
-.ud-hero-split {
+ud-hero-split {
     background-color: #f7f9fa;
     padding: 60px 0;
     overflow: hidden;
 }
+
+/* Hero left background (front page) */
+.hero-image-side {
+    position: relative;
+    height: 450px;
+    background: url('https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&q=80&w=1200') center/cover no-repeat;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
 
 .hero-text-side {
     max-width: 600px;
